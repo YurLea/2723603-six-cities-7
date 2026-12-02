@@ -9,6 +9,7 @@ import { HttpError } from '../../http/http-error.js';
 import { ValidateObjectIdMiddleware } from '../../http/middlewares/validate-objectid.middleware.js';
 import { ValidateDtoMiddleware } from '../../http/middlewares/validate-dto.middleware.js';
 import { ValidateExistenceMiddleware } from '../../http/middlewares/validate-existence.middleware.js';
+import { CheckAuthMiddleware } from '../../http/middlewares/check-auth.middleware.js';
 
 import {
   offerToResponse,
@@ -46,6 +47,7 @@ export class OfferController extends Controller {
       method: 'post',
       handler: this.create,
       middlewares: [
+        new CheckAuthMiddleware(this.sessions),
         new ValidateDtoMiddleware(CreateOfferDto),
       ],
     });
@@ -71,6 +73,7 @@ export class OfferController extends Controller {
       method: 'patch',
       handler: this.update,
       middlewares: [
+        new CheckAuthMiddleware(this.sessions),
         new ValidateObjectIdMiddleware('offerId'),
         new ValidateDtoMiddleware(UpdateOfferDto),
         new ValidateExistenceMiddleware('offerId', this.offerService, 'Offer'),
@@ -82,6 +85,7 @@ export class OfferController extends Controller {
       method: 'delete',
       handler: this.delete,
       middlewares: [
+        new CheckAuthMiddleware(this.sessions),
         new ValidateObjectIdMiddleware('offerId'),
         new ValidateExistenceMiddleware('offerId', this.offerService, 'Offer'),
       ],
@@ -154,7 +158,7 @@ export class OfferController extends Controller {
     req: Request<Record<string, string>, unknown, CreateOfferDto>,
     res: Response
   ): Promise<void> {
-    const userId = this.sessions.requireUserId(req);
+    const userId = res.locals.userId as string;
     const created = await this.offerService.create(req.body, userId);
 
     const offer = await this.getOffer(String(created._id));
@@ -166,7 +170,7 @@ export class OfferController extends Controller {
     req: Request<OfferParams, unknown, UpdateOfferDto>,
     res: Response
   ): Promise<void> {
-    const userId = this.sessions.requireUserId(req);
+    const userId = res.locals.userId as string;
 
     const offer = await this.offerService.updateById(
       req.params.offerId,
@@ -186,7 +190,7 @@ export class OfferController extends Controller {
     req: Request<OfferParams>,
     res: Response
   ): Promise<void> {
-    const userId = this.sessions.requireUserId(req);
+    const userId = res.locals.userId as string;
 
     await this.offerService.deleteById(req.params.offerId, userId);
 

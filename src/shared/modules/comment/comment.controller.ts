@@ -4,6 +4,7 @@ import { Controller } from '../../http/controller.abstract.js';
 import { ValidateObjectIdMiddleware } from '../../http/middlewares/validate-objectid.middleware.js';
 import { ValidateDtoMiddleware } from '../../http/middlewares/validate-dto.middleware.js';
 import { ValidateExistenceMiddleware } from '../../http/middlewares/validate-existence.middleware.js';
+import { CheckAuthMiddleware } from '../../http/middlewares/check-auth.middleware.js';
 import { commentToResponse } from '../../helpers/document-to-response.js';
 
 import type { CommentService } from './comment-service.interface.js';
@@ -39,6 +40,7 @@ export class CommentController extends Controller {
       method: 'post',
       handler: this.create,
       middlewares: [
+        new CheckAuthMiddleware(this.sessions),
         new ValidateObjectIdMiddleware('offerId'),
         new ValidateDtoMiddleware(CreateCommentDto),
         new ValidateExistenceMiddleware('offerId', this.offerService, 'Offer'),
@@ -64,7 +66,7 @@ export class CommentController extends Controller {
     req: Request<CommentParams, unknown, CreateCommentDto>,
     res: Response
   ): Promise<void> {
-    const userId = this.sessions.requireUserId(req);
+    const userId = res.locals.userId as string;
     const { offerId } = req.params;
 
     const comment = await this.commentService.create(

@@ -12,11 +12,11 @@ export class ValidateExistenceMiddleware implements Middleware {
     private readonly param: string,
     private readonly service: FindByIdService,
     private readonly entityName: string,
-    private readonly getId?: (req: Request) => string
+    private readonly getId?: (req: Request, res: Response) => string
   ) {}
 
   public async execute(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const id = this.getId ? this.getId(req) : req.params[this.param];
+    const id = this.getId ? this.getId(req, res) : req.params[this.param];
     const entity = await this.service.findById(id);
     if (!entity) {
       throw new HttpError(StatusCodes.NOT_FOUND, `${this.entityName} not found`);
