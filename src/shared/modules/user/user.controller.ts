@@ -5,6 +5,7 @@ import type { ILogger } from '../../logger/logger.interface.js';
 import { Controller } from '../../http/controller.abstract.js';
 import { HttpError } from '../../http/http-error.js';
 import { ValidateDtoMiddleware } from '../../http/middlewares/validate-dto.middleware.js';
+import { CheckAuthMiddleware } from '../../http/middlewares/check-auth.middleware.js';
 import { userToResponse } from '../../helpers/document-to-response.js';
 
 import type { UserService } from './user-service.interface.js';
@@ -46,11 +47,12 @@ export class UserController extends Controller {
       method: 'get',
       handler: this.checkAuth,
       middlewares: [
+        new CheckAuthMiddleware(this.sessions),
         new ValidateExistenceMiddleware(
           'userId',
           this.userService,
           'User',
-          (req) => this.sessions.requireUserId(req)
+          (_req, res) => res.locals.userId
         ),
       ],
     });
@@ -60,12 +62,13 @@ export class UserController extends Controller {
       method: 'post',
       handler: this.uploadAvatar,
       middlewares: [
+        new CheckAuthMiddleware(this.sessions),
         new UploadAvatarMiddleware(this.uploadDirectory),
         new ValidateExistenceMiddleware(
           'userId',
           this.userService,
           'User',
-          (req) => this.sessions.requireUserId(req)
+          (_req, res) => res.locals.userId
         ),
       ],
     });
@@ -74,6 +77,9 @@ export class UserController extends Controller {
       path: '/logout',
       method: 'post',
       handler: this.logout,
+      middlewares: [
+        new CheckAuthMiddleware(this.sessions),
+      ],
     });
   }
 
@@ -132,14 +138,18 @@ export class UserController extends Controller {
   }
 
   private async uploadAvatar(req: Request, res: Response): Promise<void> {
-    const userId = this.sessions.requireUserId(req);
+    const userId = res.locals.userId as string;
+
     if (!req.file) {
       throw new HttpError(StatusCodes.BAD_REQUEST, 'Avatar file is required');
     }
+
     const user = await this.userService.updateAvatar(userId, `/uploads/${req.file.filename}`);
+
     if (!user) {
       throw new HttpError(StatusCodes.NOT_FOUND, 'User not found');
     }
+
     this.ok(res, userToResponse(user));
   }
 

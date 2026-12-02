@@ -7,6 +7,7 @@ import { Controller } from '../../http/controller.abstract.js';
 import { HttpError } from '../../http/http-error.js';
 import { ValidateObjectIdMiddleware } from '../../http/middlewares/validate-objectid.middleware.js';
 import { ValidateExistenceMiddleware } from '../../http/middlewares/validate-existence.middleware.js';
+import { CheckAuthMiddleware } from '../../http/middlewares/check-auth.middleware.js';
 
 import {
   offerToResponse,
@@ -35,6 +36,9 @@ export class FavoriteController extends Controller {
       path: '/',
       method: 'get',
       handler: this.index,
+      middlewares: [
+        new CheckAuthMiddleware(this.sessions),
+      ],
     });
 
     this.addRoute({
@@ -42,14 +46,15 @@ export class FavoriteController extends Controller {
       method: 'post',
       handler: this.update,
       middlewares: [
+        new CheckAuthMiddleware(this.sessions),
         new ValidateObjectIdMiddleware('offerId'),
         new ValidateExistenceMiddleware('offerId', this.offerService, 'Offer'),
       ],
     });
   }
 
-  private async index(req: Request, res: Response): Promise<void> {
-    const userId = this.sessions.requireUserId(req);
+  private async index(_req: Request, res: Response): Promise<void> {
+    const userId = res.locals.userId as string;
     const offers = await this.offerService.findFavorites(userId);
 
     this.ok(
@@ -62,7 +67,7 @@ export class FavoriteController extends Controller {
     req: Request<FavoriteParams>,
     res: Response
   ): Promise<void> {
-    const userId = this.sessions.requireUserId(req);
+    const userId = res.locals.userId as string;
     const { offerId, status } = req.params;
 
     if (status !== '0' && status !== '1') {
