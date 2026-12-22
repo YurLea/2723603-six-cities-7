@@ -37,7 +37,7 @@ export class DefaultUserService implements UserService {
   }
 
   public async updateAvatar(id: string, avatarUrl: string): Promise<Document | null> {
-    return this.userModel.findByIdAndUpdate(id, { avatarUrl }, { new: true }).exec();
+    return this.userModel.findByIdAndUpdate(id, { avatarUrl }, { returnDocument: 'after' }).exec();
   }
 
   public async verify(dto: LoginUserDto): Promise<Document | null> {

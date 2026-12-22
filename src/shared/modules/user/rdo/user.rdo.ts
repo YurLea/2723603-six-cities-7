@@ -12,7 +12,7 @@ export class UserRdo {
   public email!: string;
 
   @Expose()
-  public avatarUrl!: string | null;
+  public avatarUrl!: string;
 
   @Expose()
   public type!: UserType;

@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import path from 'node:path';
 import chalk from 'chalk';
 import type { ICommand } from './command.interface.js';
 
@@ -9,8 +8,9 @@ export class VersionCommand implements ICommand {
   }
 
   public execute(): void {
-    const packageJsonPath = path.resolve(process.cwd(), 'package.json');
-    const raw = fs.readFileSync(packageJsonPath, 'utf-8');
+    // Путь считается от модуля, чтобы команда работала из любой директории.
+    const packageJsonUrl = new URL('../../../package.json', import.meta.url);
+    const raw = fs.readFileSync(packageJsonUrl, 'utf-8');
     const parsed = JSON.parse(raw) as { version?: string };
 
     console.log(chalk.yellow(parsed.version ?? 'unknown'));

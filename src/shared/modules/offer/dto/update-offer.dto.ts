@@ -10,11 +10,11 @@ import {
   IsNotEmpty,
   IsNumber,
   IsObject,
-  IsOptional,
   IsString,
   Length,
   Max,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
@@ -27,27 +27,30 @@ import {
 } from '../../../../types/offer.type.js';
 import { LocationDto } from './create-offer.dto.js';
 
+// Поле можно не передавать, но null не должен обходить проверку и попадать в БД.
+const isProvided = (_dto: object, value: unknown): boolean => value !== undefined;
+
 export class UpdateOfferDto {
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsString()
   @Length(10, 100)
   public title?: string;
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsString()
   @Length(20, 1024)
   public description?: string;
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsIn(CITY_NAMES)
   public city?: CityName;
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsString()
   @IsNotEmpty()
   public previewImage?: string;
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsArray()
   @ArrayMinSize(6)
   @ArrayMaxSize(6)
@@ -55,50 +58,50 @@ export class UpdateOfferDto {
   @IsNotEmpty({ each: true })
   public images?: string[];
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsBoolean()
   public isPremium?: boolean;
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsBoolean()
   public isFavorite?: boolean;
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsNumber({ maxDecimalPlaces: 1 })
   @Min(1)
   @Max(5)
   public rating?: number;
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsIn(HOUSING_TYPES)
   public type?: HousingType;
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsInt()
   @Min(1)
   @Max(8)
   public bedrooms?: number;
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsInt()
   @Min(1)
   @Max(10)
   public maxAdults?: number;
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsInt()
   @Min(100)
   @Max(100000)
   public price?: number;
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsArray()
   @ArrayMinSize(1)
   @ArrayUnique()
   @IsIn(GOODS, { each: true })
   public goods?: Goods[];
 
-  @IsOptional()
+  @ValidateIf(isProvided)
   @IsObject()
   @ValidateNested()
   @Type(() => LocationDto)

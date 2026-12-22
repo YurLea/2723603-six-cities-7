@@ -20,6 +20,7 @@ export class ConfigService {
       'SALT',
       'SESSION_TTL_SECONDS',
       'UPLOAD_DIRECTORY',
+      'LOG_LEVEL',
     ];
 
     for (const variable of requiredVariables) {
@@ -77,6 +78,12 @@ export class ConfigService {
         format: 'non-empty-string',
         env: 'UPLOAD_DIRECTORY',
         default: './uploads',
+      },
+      logLevel: {
+        doc: 'Logging level',
+        format: ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'],
+        env: 'LOG_LEVEL',
+        default: 'info',
       },
     });
 
