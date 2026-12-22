@@ -1,8 +1,11 @@
 import express, { type Express } from 'express';
+import cors from 'cors';
+import { fileURLToPath } from 'node:url';
 import { inject, injectable } from 'inversify';
 import { StatusCodes } from 'http-status-codes';
 
 import { COMPONENTS } from '../shared/types.js';
+import { STATIC_ROUTE } from '../shared/constants.js';
 import type { ILogger } from '../shared/logger/logger.interface.js';
 import { ConfigService } from '../shared/config/config.service.js';
 import type { DatabaseClient } from '../shared/database/database-client.interface.js';
@@ -47,8 +50,13 @@ export class Application {
 
   private initMiddleware(): void {
     this.server.disable('x-powered-by');
+    this.server.use(cors());
     this.server.use(express.json());
     this.server.use('/uploads', express.static(this.config.getUploadDirectory()));
+    this.server.use(
+      STATIC_ROUTE,
+      express.static(fileURLToPath(new URL('../../static', import.meta.url)))
+    );
   }
 
   private initControllers(): void {

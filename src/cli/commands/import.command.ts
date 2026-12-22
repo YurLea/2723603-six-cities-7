@@ -10,6 +10,7 @@ import type { ILogger } from '../../shared/logger/logger.interface.js';
 import type { DatabaseClient } from '../../shared/database/database-client.interface.js';
 import type { UserService } from '../../shared/modules/user/user-service.interface.js';
 import type { OfferService } from '../../shared/modules/offer/offer-service.interface.js';
+import type { ConfigService } from '../../shared/config/config.service.js';
 
 @injectable()
 export class ImportCommand implements ICommand {
@@ -21,6 +22,7 @@ export class ImportCommand implements ICommand {
     @inject(COMPONENTS.DatabaseClient) private readonly dbClient: DatabaseClient,
     @inject(COMPONENTS.UserService) private readonly userService: UserService,
     @inject(COMPONENTS.OfferService) private readonly offerService: OfferService,
+    @inject(COMPONENTS.Config) private readonly config: ConfigService,
   ) {}
 
   public getName(): string {
@@ -28,11 +30,11 @@ export class ImportCommand implements ICommand {
   }
 
   public async execute(args: string[]): Promise<void> {
-    const [filePath, mongoUri] = args;
+    const [filePath, mongoUri = this.config.getMongoUri()] = args;
 
-    if (!filePath || !mongoUri) {
-      console.log(chalk.red('Не указаны аргументы.'));
-      console.log(chalk.gray('Пример: --import ./mocks/offers.tsv mongodb://127.0.0.1:27017/six-cities'));
+    if (!filePath) {
+      console.log(chalk.red('Не указан путь к файлу.'));
+      console.log(chalk.gray('Пример: --import ./mocks/offers.tsv [mongoUri]'));
       process.exitCode = 1;
       return;
     }

@@ -8,6 +8,7 @@ import { UserRdo } from '../modules/user/rdo/user.rdo.js';
 import { OfferRdo } from '../modules/offer/rdo/offer.rdo.js';
 import { OfferPreviewRdo } from '../modules/offer/rdo/offer-preview.rdo.js';
 import { fillRdo } from './fill-rdo.js';
+import { DEFAULT_AVATAR_URL } from '../constants.js';
 
 type UserRecord = UserEntity & {
   _id: unknown;
@@ -29,7 +30,7 @@ export function userToResponse(document: Document): UserRdo {
   return fillRdo(UserRdo, {
     ...user,
     id: String(user._id),
-    avatarUrl: user.avatarUrl ?? null,
+    avatarUrl: user.avatarUrl ?? DEFAULT_AVATAR_URL,
   });
 }
 
@@ -61,7 +62,7 @@ export function offerToResponse(
     author: {
       ...offer.author,
       id: String(offer.author._id),
-      avatarUrl: offer.author.avatarUrl ?? null,
+      avatarUrl: offer.author.avatarUrl ?? DEFAULT_AVATAR_URL,
     },
   });
 }
@@ -76,7 +77,7 @@ export function commentToResponse(document: Document): CommentRdo {
     author: {
       ...comment.author,
       id: String(comment.author._id),
-      avatarUrl: comment.author.avatarUrl ?? null,
+      avatarUrl: comment.author.avatarUrl ?? DEFAULT_AVATAR_URL,
     },
   });
 }

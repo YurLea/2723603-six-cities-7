@@ -5,4 +5,5 @@ export type AppConfig = {
   salt: string;
   sessionTtlSeconds: number;
   uploadDirectory: string;
+  logLevel: string;
 };
