@@ -6,7 +6,6 @@ import { ValidateDtoMiddleware } from '../../http/middlewares/validate-dto.middl
 import { ValidateExistenceMiddleware } from '../../http/middlewares/validate-existence.middleware.js';
 import { CheckAuthMiddleware } from '../../http/middlewares/check-auth.middleware.js';
 import { commentToResponse } from '../../helpers/document-to-response.js';
-
 import type { CommentService } from './comment-service.interface.js';
 import type { OfferService } from '../offer/offer-service.interface.js';
 import { SessionService } from '../user/session.service.js';

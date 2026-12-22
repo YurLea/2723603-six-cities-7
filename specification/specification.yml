@@ -39,6 +39,19 @@ components:
       properties:
         error:
           type: string
+        details:
+          type: array
+          description: Field errors, present for request body validation failures
+          items:
+            type: object
+            properties:
+              property:
+                type: string
+              value: {}
+              messages:
+                type: array
+                items:
+                  type: string
       required: [error]
 
     Location:
@@ -77,12 +90,12 @@ components:
           format: email
         avatarUrl:
           type: string
-          nullable: true
-          example: "https://example.com/avatar.png"
+          description: Avatar URL; the default image is returned when no avatar was uploaded
+          example: "/static/default-avatar.png"
         type:
           type: string
           enum: [обычный, pro]
-      required: [id, name, email, type]
+      required: [id, name, email, avatarUrl, type]
 
     UserWithToken:
       allOf:
@@ -106,6 +119,7 @@ components:
         avatarUrl:
           type: string
           nullable: true
+          description: Link to a .jpg or .png image
         password:
           type: string
           minLength: 6
@@ -152,8 +166,9 @@ components:
           type: boolean
         rating:
           type: number
-          minimum: 1
+          minimum: 0
           maximum: 5
+          description: 1-5 with one decimal place; 0 while the offer has no rating
         commentsCount:
           type: integer
           minimum: 0
@@ -216,6 +231,15 @@ components:
           maxItems: 6
         isPremium:
           type: boolean
+        postDate:
+          type: string
+          format: date-time
+          description: Current time is used when omitted
+        rating:
+          type: number
+          minimum: 1
+          maximum: 5
+          description: Initial rating; replaced by the average of comment ratings
         type:
           type: string
           enum: [apartment, house, room, hotel]
@@ -678,6 +702,47 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: Email already exists
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /avatar:
+    post:
+      tags: [users]
+      summary: Upload avatar of the current user
+      operationId: uploadAvatar
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+                  description: JPEG or PNG image, up to 2 MB
+              required: [avatar]
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400':
+          description: File is missing, too large or has an unsupported format
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: User not found
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }

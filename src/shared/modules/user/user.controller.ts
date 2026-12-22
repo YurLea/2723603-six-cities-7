@@ -6,6 +6,7 @@ import { Controller } from '../../http/controller.abstract.js';
 import { HttpError } from '../../http/http-error.js';
 import { ValidateDtoMiddleware } from '../../http/middlewares/validate-dto.middleware.js';
 import { CheckAuthMiddleware } from '../../http/middlewares/check-auth.middleware.js';
+import { CheckAnonymousMiddleware } from '../../http/middlewares/check-anonymous.middleware.js';
 import { userToResponse } from '../../helpers/document-to-response.js';
 
 import type { UserService } from './user-service.interface.js';
@@ -29,6 +30,7 @@ export class UserController extends Controller {
       method: 'post',
       handler: this.create,
       middlewares: [
+        new CheckAnonymousMiddleware(this.sessions),
         new ValidateDtoMiddleware(CreateUserDto),
       ],
     });
@@ -87,13 +89,6 @@ export class UserController extends Controller {
     req: Request<Record<string, string>, unknown, CreateUserDto>,
     res: Response
   ): Promise<void> {
-    if (this.sessions.getUserId(req)) {
-      throw new HttpError(
-        StatusCodes.FORBIDDEN,
-        'Registration is available only to anonymous users'
-      );
-    }
-
     const existingUser = await this.userService.findByEmail(req.body.email);
 
     if (existingUser) {

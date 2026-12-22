@@ -141,7 +141,7 @@ export class DefaultOfferService implements OfferService {
     const updated = await this.offerModel.findByIdAndUpdate(
       offerId,
       updateData,
-      { new: true }
+      { returnDocument: 'after' }
     ).populate('author', 'name email avatarUrl type').exec();
 
     if (!updated) {
